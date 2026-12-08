@@ -1,0 +1,35 @@
+/* Shared CRUX Invoice web theme (landing, login, dashboard) */
+
+@font-face {
+  font-family: 'Outfit';
+  src: url('/fonts/outfit-variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+.crux-theme {
+  --ink: #1c1917;
+  --ink-2: #44403c;
+  --muted: #78716c;
+  --accent: #ff5722;
+  --accent-2: #ff8a50;
+  --accent-deep: #e64a19;
+  --accent-soft: #fff1ea;
+  --tint: #fff8f4;
+  --line: rgba(28, 25, 23, 0.08);
+  --panel: #1a1310;
+  --card: #ffffff;
+  --radius: 16px;
+  --shadow: 0 12px 40px rgba(28, 25, 23, 0.06);
+  --ease: cubic-bezier(0.22, 0.7, 0.2, 1);
+  font-family: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: var(--ink);
+}
+
+.crux-theme *,
+.crux-theme *::before,
+.crux-theme *::after {
+  box-sizing: border-box;
+}

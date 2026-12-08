@@ -1,0 +1,414 @@
+/* CRUX sign-in page — clean fintech, matches the landing site */
+.crux-auth {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(380px, 0.9fr) minmax(0, 1.1fr);
+  background: #fff;
+}
+
+/* ---------- Brand panel ---------- */
+.crux-auth .auth-brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px clamp(32px, 4vw, 56px);
+  color: #fff;
+  background:
+    radial-gradient(ellipse 80% 60% at 0% 0%, rgba(255, 200, 160, 0.45) 0%, rgba(255, 200, 160, 0) 60%),
+    radial-gradient(ellipse 70% 60% at 100% 100%, rgba(140, 30, 0, 0.45) 0%, rgba(140, 30, 0, 0) 70%),
+    linear-gradient(150deg, #ff5722 0%, #e64a19 100%);
+  overflow: hidden;
+}
+
+.crux-auth .auth-brand::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 36px 36px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px) 0 0 / 36px 36px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 30% 40%, #000 10%, transparent 75%);
+  mask-image: radial-gradient(ellipse 80% 70% at 30% 40%, #000 10%, transparent 75%);
+  pointer-events: none;
+}
+
+.crux-auth .auth-brand > * {
+  position: relative;
+  z-index: 1;
+}
+
+.crux-auth .auth-brand .lockup-crux {
+  color: #fff;
+}
+
+.crux-auth .auth-brand .lockup-pill {
+  background: #fff;
+  color: var(--accent-deep);
+}
+
+.crux-auth .lockup-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(28, 25, 23, 0.08), 0 4px 10px -4px rgba(0, 0, 0, 0.35);
+}
+
+.crux-auth .auth-brand-copy h1 {
+  font-size: clamp(36px, 3.6vw, 52px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.crux-auth .auth-brand-copy > p {
+  margin-top: 16px;
+  max-width: 26em;
+  font-size: 17px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.crux-auth .auth-brand-copy ul {
+  display: grid;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.crux-auth .auth-brand-copy li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15.5px;
+}
+
+.crux-auth .auth-brand-copy li span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  font-size: 14px;
+}
+
+.crux-auth .auth-brand-foot {
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- Form side ---------- */
+.crux-auth .auth-main {
+  display: flex;
+  flex-direction: column;
+  padding: 28px clamp(20px, 5vw, 64px);
+  background: #fafaf9;
+}
+
+.crux-auth .auth-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.crux-auth .auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.crux-auth .auth-back:hover {
+  color: var(--accent);
+}
+
+.crux-auth .auth-mobile-logo {
+  display: none;
+}
+
+.crux-auth .auth-card {
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+  padding: 36px 32px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px #e7e5e4,
+    0 30px 60px -40px rgba(28, 25, 23, 0.35);
+}
+
+.crux-auth h2 {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.crux-auth .auth-sub {
+  margin: 8px 0 28px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.crux-auth .auth-field {
+  display: block;
+  margin-bottom: 18px;
+}
+
+.crux-auth .auth-field > span {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.crux-auth .auth-label-row {
+  display: flex !important;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.crux-auth .auth-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #d6d3d1;
+  color: #a8a29e;
+  transition: box-shadow 0.2s var(--ease);
+}
+
+.crux-auth .auth-input:focus-within {
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 0 0 4px rgba(255, 87, 34, 0.12);
+  color: var(--accent);
+}
+
+.crux-auth .auth-input input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 15.5px;
+  color: var(--ink);
+}
+
+.crux-auth .auth-input input::placeholder {
+  color: #a8a29e;
+}
+
+.crux-auth .auth-eye {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.crux-auth .auth-eye:hover {
+  background: #f5f5f4;
+}
+
+.crux-auth .auth-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.crux-auth .auth-link:hover,
+.crux-auth .auth-foot a:hover {
+  text-decoration: underline;
+}
+
+.crux-auth .auth-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 22px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.crux-auth .auth-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.crux-auth .auth-error,
+.crux-auth .auth-notice {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.crux-auth .auth-error {
+  background: #fef2f2;
+  color: #b91c1c;
+  box-shadow: inset 0 0 0 1px #fecaca;
+}
+
+.crux-auth .auth-notice {
+  background: #f0fdf4;
+  color: #15803d;
+  box-shadow: inset 0 0 0 1px #bbf7d0;
+}
+
+.crux-auth .auth-btn {
+  width: 100%;
+  height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 12px 24px -14px rgba(255, 87, 34, 0.9);
+  transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.crux-auth .auth-btn:hover:not(:disabled) {
+  background: var(--accent-deep);
+  transform: translateY(-1px);
+}
+
+.crux-auth .auth-btn:disabled {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+.crux-auth .auth-btn.ghost {
+  margin-top: 24px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px #d6d3d1;
+}
+
+.crux-auth .auth-spin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  animation: auth-spin 0.7s linear infinite;
+}
+
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.crux-auth .auth-foot {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+.crux-auth .auth-foot a {
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.crux-auth .auth-done {
+  text-align: center;
+}
+
+.crux-auth .auth-done-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  background: #e8f7ee;
+  color: #15803d;
+  font-size: 26px;
+}
+
+.crux-auth .auth-done p {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.crux-auth .auth-muted {
+  color: var(--muted);
+}
+
+.crux-auth .auth-legal {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 13px;
+  color: #a8a29e;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .crux-auth {
+    grid-template-columns: 1fr;
+  }
+
+  .crux-auth .auth-brand {
+    display: none;
+  }
+
+  .crux-auth .auth-mobile-logo {
+    display: block;
+  }
+
+  .crux-auth .auth-main {
+    min-height: 100vh;
+  }
+
+  .crux-auth .auth-card {
+    margin: 40px auto auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .crux-auth .auth-card {
+    padding: 28px 20px;
+    border-radius: 20px;
+  }
+
+  .crux-auth .auth-back span,
+  .crux-auth .auth-back {
+    font-size: 13.5px;
+  }
+}

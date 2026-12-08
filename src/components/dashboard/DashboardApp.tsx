@@ -1,0 +1,279 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { FiRefreshCw } from 'react-icons/fi';
+import { CreateInvoiceBtn } from './ui';
+import { CreateInvoicePage } from './pages/CreateInvoicePage';
+import { InvoicePreviewPage } from './pages/InvoicePreviewPage';
+import { currentUser, logout, type CruxUser } from '../../lib/cruxAuth';
+import { DEMO_DASHBOARD, delay, num } from '../../lib/cruxDemoData';
+import '../../app/dashboard/dashboard.css';
+import { DASH_NAV, DashboardSidebar, type DashTab } from './DashboardSidebar';
+import { CustomersPage } from './pages/CustomersPage';
+import { HomePage } from './pages/HomePage';
+import { InvoicesPage } from './pages/InvoicesPage';
+import { ProductsPage } from './pages/ProductsPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { SettingsPage } from './pages/SettingsPage';
+import { PageHeader } from './ui';
+
+type ReportKind = 'summary' | 'gst' | 'outstanding';
+
+type InvoiceScreen =
+  | { kind: 'create' }
+  | { kind: 'preview'; invoice: Record<string, unknown> }
+  | { kind: 'edit'; invoice: Record<string, unknown> };
+
+type SummaryData = {
+  overview?: Record<string, unknown>;
+  financials?: Record<string, unknown>;
+  currentMonth?: Record<string, unknown>;
+  topCustomers?: Record<string, unknown>[];
+};
+
+const PAGE_COPY: Record<Exclude<DashTab, 'home'>, { title: string; description: string }> = {
+  customers: {
+    title: 'Customers',
+    description: 'Keep everyone you bill in one place — contacts, GSTIN, and details.',
+  },
+  products: {
+    title: 'Products',
+    description: 'Your catalog for invoices — pricing, stock, and GST in one view.',
+  },
+  invoices: {
+    title: 'Invoices',
+    description: 'Track every GST bill — amounts, dates, and paid or pending status.',
+  },
+  profile: {
+    title: 'Profile',
+    description: 'Your business on CRUX — identity, tax details, and summary stats.',
+  },
+  settings: {
+    title: 'Settings',
+    description: 'Bank details and invoice terms, plus notifications and app preferences.',
+  },
+};
+
+export default function DashboardApp() {
+  const router = useRouter();
+  const [user, setUser] = useState<CruxUser | null>(null);
+  const [tab, setTab] = useState<DashTab>('home');
+  const [loading, setLoading] = useState(true);
+  const [summary, setSummary] = useState<SummaryData | null>(null);
+  const [customers, setCustomers] = useState<Record<string, unknown>[]>([]);
+  const [products, setProducts] = useState<Record<string, unknown>[]>([]);
+  const [invoices, setInvoices] = useState<Record<string, unknown>[]>([]);
+  const [profile, setProfile] = useState<Record<string, unknown> | null>(null);
+  const [reportKind, setReportKind] = useState<ReportKind>('summary');
+  const [refreshing, setRefreshing] = useState(false);
+  const [invoiceScreen, setInvoiceScreen] = useState<InvoiceScreen | null>(null);
+
+  const applyDemo = useCallback((u: CruxUser) => {
+    const d = DEMO_DASHBOARD;
+    setSummary(d.summary);
+    setCustomers(d.customers);
+    setProducts(d.products);
+    setInvoices(d.invoices);
+    setProfile({ ...d.profile, ownerName: u.name ?? d.profile.ownerName, email: u.email });
+  }, []);
+
+  useEffect(() => {
+    const u = currentUser();
+    if (!u) {
+      router.replace('/login');
+      return;
+    }
+    setUser(u);
+    (async () => {
+      setLoading(true);
+      await delay(400);
+      applyDemo(u);
+      setLoading(false);
+    })();
+  }, [router, applyDemo]);
+
+  const reportExtra =
+    reportKind === 'gst'
+      ? DEMO_DASHBOARD.reports.gst
+      : reportKind === 'outstanding'
+        ? DEMO_DASHBOARD.reports.outstanding
+        : null;
+
+  async function onRefresh() {
+    setRefreshing(true);
+    await delay(500);
+    if (user) applyDemo(user);
+    setRefreshing(false);
+  }
+
+  function onSignOut() {
+    logout();
+    router.replace('/login');
+  }
+
+  const overview = summary?.overview ?? {};
+  const financials = summary?.financials ?? {};
+  const month = summary?.currentMonth ?? {};
+  const revenue = num(financials.totalRevenue);
+  const displayName = user?.name || profile?.businessName || user?.email || 'there';
+
+  const refreshBtn = (
+    <button
+      type="button"
+      className="dash-refresh"
+      onClick={onRefresh}
+      disabled={refreshing || loading}
+      aria-label="Refresh data"
+    >
+      <FiRefreshCw className={refreshing ? 'spin' : ''} aria-hidden="true" />
+      Refresh
+    </button>
+  );
+
+  const headerActions = (
+    <div className="dash-welcome-actions">
+      <CreateInvoiceBtn compact onClick={() => setInvoiceScreen({ kind: 'create' })} />
+      {refreshBtn}
+    </div>
+  );
+
+  function openCreateInvoice() {
+    setInvoiceScreen({ kind: 'create' });
+  }
+
+  function onInvoiceSaved(inv: Record<string, unknown>) {
+    setInvoices((prev) => {
+      const idx = prev.findIndex((row) => String(row.id) === String(inv.id));
+      if (idx >= 0) {
+        const next = [...prev];
+        next[idx] = inv;
+        return next;
+      }
+      return [inv, ...prev];
+    });
+    setTab('invoices');
+    setInvoiceScreen({ kind: 'preview', invoice: inv });
+  }
+
+  function closeInvoiceScreen() {
+    setInvoiceScreen(null);
+  }
+
+  function onSaveProfile(patch: Record<string, unknown>) {
+    setProfile((prev) => (prev ? { ...prev, ...patch } : patch));
+  }
+
+  return (
+    <div className="crux-theme dash">
+      <DashboardSidebar
+        tab={tab}
+        setTab={(t) => {
+          setInvoiceScreen(null);
+          setTab(t);
+        }}
+        user={user}
+        onSignOut={onSignOut}
+      />
+
+      <div className="dash-main">
+        <div className="dash-main-inner">
+        {loading ? (
+          <div className="dash-loading">
+            <span className="dash-spinner" aria-hidden="true" />
+            <p>Loading your dashboard…</p>
+          </div>
+        ) : invoiceScreen?.kind === 'create' ? (
+          <CreateInvoicePage businessProfile={profile} onBack={closeInvoiceScreen} onCreate={onInvoiceSaved} />
+        ) : invoiceScreen?.kind === 'edit' ? (
+          <CreateInvoicePage
+            businessProfile={profile}
+            initialInvoice={invoiceScreen.invoice}
+            onBack={closeInvoiceScreen}
+            onCreate={onInvoiceSaved}
+          />
+        ) : invoiceScreen?.kind === 'preview' ? (
+          <InvoicePreviewPage
+            businessProfile={profile}
+            invoice={invoiceScreen.invoice}
+            onBack={closeInvoiceScreen}
+            onEdit={() => setInvoiceScreen({ kind: 'edit', invoice: invoiceScreen.invoice })}
+          />
+        ) : (
+          <>
+            {tab === 'home' && (
+              <HomePage
+                displayName={String(displayName)}
+                overview={overview}
+                financials={financials}
+                month={month}
+                revenue={revenue}
+                invoices={invoices}
+                topCustomers={summary?.topCustomers ?? []}
+                reportKind={reportKind}
+                setReportKind={setReportKind}
+                reportExtra={reportExtra}
+                onNav={setTab}
+                onRefresh={onRefresh}
+                onCreateInvoice={openCreateInvoice}
+                refreshing={refreshing}
+              />
+            )}
+            {tab === 'customers' && (
+              <div className="dash-home">
+                <PageHeader {...PAGE_COPY.customers} actions={headerActions} />
+                <CustomersPage rows={customers} />
+              </div>
+            )}
+            {tab === 'products' && (
+              <div className="dash-home">
+                <PageHeader {...PAGE_COPY.products} actions={headerActions} />
+                <ProductsPage rows={products} />
+              </div>
+            )}
+            {tab === 'invoices' && (
+              <div className="dash-home">
+                <PageHeader {...PAGE_COPY.invoices} actions={headerActions} />
+                <InvoicesPage
+                  rows={invoices}
+                  onCreateInvoice={openCreateInvoice}
+                  onPreviewInvoice={(invoice) => setInvoiceScreen({ kind: 'preview', invoice })}
+                  onEditInvoice={(invoice) => setInvoiceScreen({ kind: 'edit', invoice })}
+                />
+              </div>
+            )}
+            {tab === 'profile' && (
+              <div className="dash-home">
+                <PageHeader {...PAGE_COPY.profile} actions={headerActions} />
+                <ProfilePage user={user} profile={profile} onSignOut={onSignOut} />
+              </div>
+            )}
+            {tab === 'settings' && (
+              <div className="dash-home dash-settings-shell">
+                <PageHeader {...PAGE_COPY.settings} actions={refreshBtn} />
+                <SettingsPage profile={profile} onSaveProfile={onSaveProfile} />
+              </div>
+            )}
+          </>
+        )}
+        </div>
+      </div>
+
+      <nav className="dash-mob-nav" aria-label="Main">
+        {DASH_NAV.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            className={tab === id ? 'active' : ''}
+            onClick={() => setTab(id)}
+            aria-label={label}
+            aria-current={tab === id ? 'page' : undefined}
+          >
+            <Icon aria-hidden="true" />
+            <span>{label}</span>
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}
