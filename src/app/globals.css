@@ -30,8 +30,8 @@ a {
   color: inherit;
 }
 
-/* Header & Navigation */
-header {
+/* Header & Navigation (legacy pages only — landing uses header.nav inside .crux-site) */
+header:not(.nav) {
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
   position: fixed;

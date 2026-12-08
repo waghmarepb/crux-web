@@ -28,6 +28,21 @@ export const NAV_LINKS = [
   { href: '#faq', label: 'FAQ' },
 ] as const;
 
+/** Footer columns (scoped classes — avoid globals `.footer-links`). */
+export const FOOTER_NAV = {
+  product: [
+    { href: '#features', label: 'Features' },
+    { href: '#invoice', label: 'Invoices' },
+    { href: '#reports', label: 'Reports' },
+  ],
+  learn: [
+    { href: '#how', label: 'How it works' },
+    { href: '#security', label: 'Security' },
+    { href: '#faq', label: 'FAQ' },
+    { href: '#download', label: 'Get the app' },
+  ],
+} as const;
+
 export const STATEMENT_TEXT =
   'Set up your business once. Pick a customer, add products, and CRUX works out the GST, then hands you a PDF with your bank details, terms and signature already on it.';
 

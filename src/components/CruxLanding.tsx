@@ -18,6 +18,7 @@ import {
   HERO_HIGHLIGHTS,
   WEB_APP_URL,
   INVOICE_POINTS,
+  FOOTER_NAV,
   NAV_LINKS,
   SECURITY,
   STATEMENT_TEXT,
@@ -86,9 +87,13 @@ export default function CruxLanding() {
     const site = siteRef.current;
     if (!canvas || !nav || !stmt || !site) return;
 
+    site.classList.add('ready');
+    document.body.classList.add('ready');
+
     document.body.style.paddingTop = '0';
     document.body.style.margin = '0';
     document.body.style.overflowX = 'hidden';
+    document.body.classList.add('crux-landing');
 
     const cleanupHero = initPortHero({
       canvas,
@@ -119,6 +124,7 @@ export default function CruxLanding() {
       cleanupHero();
       cleanupAnchors();
       io.disconnect();
+      document.body.classList.remove('crux-landing', 'ready');
     };
   }, []);
 
@@ -349,36 +355,63 @@ export default function CruxLanding() {
           </div>
         </section>
 
-        {/* ---------- Download ---------- */}
-        <section className="sec download-sec" id="download">
-          <div className="sec-inner">
-            <div className="download-card reveal">
-              <span className="download-tag">{APP_TAGLINE}</span>
-              <h2>Send your next invoice with CRUX</h2>
-              <p>GST invoices, reports and backups in one simple app for your business.</p>
-              <PlayStoreButton href={APP_DOWNLOAD_URL} className="on-dark" />
-            </div>
-          </div>
-        </section>
-
-        <footer className="site-footer">
-          <div className="sec-inner footer-inner">
-            <div className="footer-brand">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/logo-wordmark.png" alt="CRUX Invoice" className="footer-logo" />
-              <span>{APP_TAGLINE}</span>
-            </div>
-            <nav className="footer-links" aria-label="Footer">
-              {NAV_LINKS.map((l) => (
-                <a key={l.href} href={l.href}>
-                  {l.label}
-                </a>
-              ))}
-            </nav>
-            <p className="footer-copy">&copy; {new Date().getFullYear()} CRUX Invoice. Made in India.</p>
-          </div>
-        </footer>
       </main>
+
+      <footer className="site-footer" id="download">
+        <div className="sec-inner footer-shell">
+          <div className="site-footer-grid">
+            <div className="footer-about">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/assets/logo-wordmark.png" alt="CRUX Invoice" className="footer-logo" width={168} height={44} />
+              <p className="footer-tagline">{APP_TAGLINE}</p>
+              <p className="footer-lede">
+                GST invoices, PDFs, and reports for shops and small businesses in India.
+              </p>
+            </div>
+
+            <div className="footer-col">
+              <span className="footer-col-title">Product</span>
+              <ul className="foot-links">
+                {FOOTER_NAV.product.map((l) => (
+                  <li key={l.href}>
+                    <a href={l.href}>{l.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="footer-col">
+              <span className="footer-col-title">Learn</span>
+              <ul className="foot-links">
+                {FOOTER_NAV.learn.map((l) => (
+                  <li key={l.href}>
+                    <a href={l.href}>{l.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="footer-col footer-col-app">
+              <span className="footer-col-title">CRUX web</span>
+              <ul className="foot-links">
+                <li>
+                  <a className="foot-link-cta" href={WEB_APP_URL}>
+                    Sign in to dashboard
+                  </a>
+                </li>
+              </ul>
+              <p className="footer-app-note">
+                Use the same account as the Android app when sync is enabled.
+              </p>
+            </div>
+          </div>
+
+          <div className="footer-bar">
+            <p>&copy; {new Date().getFullYear()} CRUX Invoice</p>
+            <p className="footer-made">Made in Pune, India</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
