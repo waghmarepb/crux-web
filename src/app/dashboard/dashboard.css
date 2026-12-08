@@ -1781,6 +1781,52 @@
   margin-top: 1rem;
 }
 
+.dash-section-title svg {
+  vertical-align: -0.15em;
+  margin-right: 0.35rem;
+  color: var(--accent);
+}
+
+.dash-signature-pad {
+  margin-top: 0.75rem;
+}
+
+.dash-signature-canvas {
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  aspect-ratio: 400 / 120;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+  background: #fff;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.dash-signature-hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.82rem;
+}
+
+.dash-signature-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.65rem;
+}
+
+.dash-signature-upload {
+  cursor: pointer;
+  margin: 0;
+}
+
+.inv-doc-sign-img {
+  width: 100px;
+  height: 50px;
+  object-fit: contain;
+  display: block;
+}
+
 .dash-settings-group-title {
   margin: 1.25rem 0 0.75rem;
   font-size: 1rem;

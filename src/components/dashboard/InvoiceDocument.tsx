@@ -21,6 +21,7 @@ export type InvoiceDocProfile = {
   accountNumber: string;
   ifscCode: string;
   termsAndConditions: string[];
+  signature?: string | null;
 };
 
 export type InvoiceDocCustomer = {
@@ -176,7 +177,12 @@ export function InvoiceDocument({
 
         <div className="inv-doc-footer">
           <div className="inv-doc-sign">
-            <div className="inv-doc-sign-box">No Signature</div>
+            {profile.signature ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={profile.signature} alt="" className="inv-doc-sign-img" />
+            ) : (
+              <div className="inv-doc-sign-box">No Signature</div>
+            )}
             <p>Authorized Signatory</p>
           </div>
         </div>

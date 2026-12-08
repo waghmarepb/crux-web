@@ -7,6 +7,7 @@ import { CreateInvoiceBtn } from './ui';
 import { CreateInvoicePage } from './pages/CreateInvoicePage';
 import { InvoicePreviewPage } from './pages/InvoicePreviewPage';
 import { currentUser, logout, type CruxUser } from '../../lib/cruxAuth';
+import { loadProfileSettingsOverrides, persistProfileSettings } from '../../lib/businessProfile';
 import { DEMO_DASHBOARD, delay, num } from '../../lib/cruxDemoData';
 import '../../app/dashboard/dashboard.css';
 import { DASH_NAV, DashboardSidebar, type DashTab } from './DashboardSidebar';
@@ -51,7 +52,7 @@ const PAGE_COPY: Record<Exclude<DashTab, 'home'>, { title: string; description: 
   },
   settings: {
     title: 'Settings',
-    description: 'Bank details and invoice terms, plus notifications and app preferences.',
+    description: 'Bank details, signature, invoice terms, and app preferences.',
   },
 };
 
@@ -75,7 +76,12 @@ export default function DashboardApp() {
     setCustomers(d.customers);
     setProducts(d.products);
     setInvoices(d.invoices);
-    setProfile({ ...d.profile, ownerName: u.name ?? d.profile.ownerName, email: u.email });
+    setProfile({
+      ...d.profile,
+      ...loadProfileSettingsOverrides(),
+      ownerName: u.name ?? d.profile.ownerName,
+      email: u.email,
+    });
   }, []);
 
   useEffect(() => {
@@ -161,6 +167,7 @@ export default function DashboardApp() {
   }
 
   function onSaveProfile(patch: Record<string, unknown>) {
+    persistProfileSettings(patch);
     setProfile((prev) => (prev ? { ...prev, ...patch } : patch));
   }
 

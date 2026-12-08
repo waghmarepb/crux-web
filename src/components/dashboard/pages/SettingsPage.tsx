@@ -5,12 +5,14 @@ import {
   FiBell,
   FiChevronRight,
   FiDatabase,
+  FiEdit3,
   FiLock,
   FiPlus,
   FiSave,
   FiShield,
   FiTrash2,
 } from 'react-icons/fi';
+import { SignaturePad } from '../SignaturePad';
 
 function SettingRow({
   icon: Icon,
@@ -87,6 +89,7 @@ export function SettingsPage({
   const [ifscCode, setIfscCode] = useState('');
   const [terms, setTerms] = useState<string[]>([]);
   const [newTerm, setNewTerm] = useState('');
+  const [signature, setSignature] = useState('');
   const [savedFlash, setSavedFlash] = useState(false);
 
   useEffect(() => {
@@ -95,6 +98,7 @@ export function SettingsPage({
     setIfscCode(String(profile?.ifscCode ?? profile?.ifsc_code ?? ''));
     const t = profile?.termsAndConditions;
     setTerms(Array.isArray(t) ? t.map(String) : []);
+    setSignature(typeof profile?.signature === 'string' ? profile.signature : '');
   }, [profile]);
 
   function addTerm() {
@@ -118,6 +122,7 @@ export function SettingsPage({
       accountNumber: accountNumber.trim(),
       ifscCode: ifscCode.trim(),
       termsAndConditions: terms.map((t) => t.trim()).filter(Boolean),
+      signature: signature.trim() || null,
     });
     setSavedFlash(true);
     window.setTimeout(() => setSavedFlash(false), 2200);
@@ -221,6 +226,20 @@ export function SettingsPage({
         <button type="button" className="dash-btn-primary wide dash-settings-save-bottom" onClick={saveInvoiceDetails}>
           <FiSave aria-hidden="true" />
           Save bank &amp; terms
+        </button>
+      </section>
+
+      <section className="dash-panel dash-settings-section">
+        <h2 className="dash-section-title">
+          <FiEdit3 aria-hidden="true" /> Signature
+        </h2>
+        <p className="dash-muted dash-settings-section-sub">
+          Appears at the bottom of invoices as authorized signatory — same as the mobile app.
+        </p>
+        <SignaturePad value={signature} onChange={setSignature} />
+        <button type="button" className="dash-btn-primary wide dash-settings-save-bottom" onClick={saveInvoiceDetails}>
+          <FiSave aria-hidden="true" />
+          Save signature
         </button>
       </section>
 

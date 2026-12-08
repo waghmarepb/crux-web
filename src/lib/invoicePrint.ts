@@ -182,6 +182,12 @@ const INVOICE_PRINT_CSS = `
   font-size: 7pt;
   color: #9ca3af;
 }
+.inv-doc-sign-img {
+  width: 26mm;
+  height: 13mm;
+  object-fit: contain;
+  display: block;
+}
 .inv-doc-sign p {
   margin: 1mm 0 0;
   width: 26mm;
