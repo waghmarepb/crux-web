@@ -4,19 +4,17 @@ import {
   FiLogOut,
   FiPackage,
   FiSettings,
-  FiUser,
   FiUsers,
 } from 'react-icons/fi';
 import type { CruxUser } from '../../lib/cruxAuth';
 
-export type DashTab = 'home' | 'customers' | 'products' | 'invoices' | 'profile' | 'settings';
+export type DashTab = 'home' | 'customers' | 'products' | 'invoices' | 'settings';
 
 const NAV: { id: DashTab; label: string; icon: typeof FiHome }[] = [
   { id: 'home', label: 'Home', icon: FiHome },
   { id: 'customers', label: 'Customers', icon: FiUsers },
   { id: 'products', label: 'Products', icon: FiPackage },
   { id: 'invoices', label: 'Invoices', icon: FiFileText },
-  { id: 'profile', label: 'Profile', icon: FiUser },
   { id: 'settings', label: 'Settings', icon: FiSettings },
 ];
 
@@ -78,4 +76,8 @@ export function DashboardSidebar({
   );
 }
 
+/** Desktop sidebar — full list including Settings */
 export { NAV as DASH_NAV };
+
+/** Mobile bottom bar — same destinations as the sidebar */
+export const MOB_NAV = NAV;

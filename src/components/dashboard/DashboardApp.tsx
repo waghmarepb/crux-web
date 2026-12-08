@@ -10,12 +10,11 @@ import { currentUser, logout, type CruxUser } from '../../lib/cruxAuth';
 import { loadProfileSettingsOverrides, persistProfileSettings } from '../../lib/businessProfile';
 import { DEMO_DASHBOARD, delay, num } from '../../lib/cruxDemoData';
 import '../../app/dashboard/dashboard.css';
-import { DASH_NAV, DashboardSidebar, type DashTab } from './DashboardSidebar';
+import { MOB_NAV, DashboardSidebar, type DashTab } from './DashboardSidebar';
 import { CustomersPage } from './pages/CustomersPage';
 import { HomePage } from './pages/HomePage';
 import { InvoicesPage } from './pages/InvoicesPage';
 import { ProductsPage } from './pages/ProductsPage';
-import { ProfilePage } from './pages/ProfilePage';
 import { SettingsPage } from './pages/SettingsPage';
 import { PageHeader } from './ui';
 
@@ -46,13 +45,9 @@ const PAGE_COPY: Record<Exclude<DashTab, 'home'>, { title: string; description: 
     title: 'Invoices',
     description: 'Track every GST bill — amounts, dates, and paid or pending status.',
   },
-  profile: {
-    title: 'Profile',
-    description: 'Your business on CRUX — identity, tax details, and summary stats.',
-  },
   settings: {
     title: 'Settings',
-    description: 'Bank details, signature, invoice terms, and app preferences.',
+    description: 'Your profile, invoice template, bank, terms, signature, and preferences.',
   },
 };
 
@@ -137,12 +132,14 @@ export default function DashboardApp() {
     </button>
   );
 
-  const headerActions = (
+  const invoicesHeaderActions = (
     <div className="dash-welcome-actions">
       <CreateInvoiceBtn compact onClick={() => setInvoiceScreen({ kind: 'create' })} />
       {refreshBtn}
     </div>
   );
+
+  const refreshOnlyActions = <div className="dash-welcome-actions">{refreshBtn}</div>;
 
   function openCreateInvoice() {
     setInvoiceScreen({ kind: 'create' });
@@ -166,19 +163,53 @@ export default function DashboardApp() {
     setInvoiceScreen(null);
   }
 
+  function navigateToTab(next: DashTab) {
+    setInvoiceScreen(null);
+    setTab(next);
+  }
+
   function onSaveProfile(patch: Record<string, unknown>) {
     persistProfileSettings(patch);
     setProfile((prev) => (prev ? { ...prev, ...patch } : patch));
+  }
+
+  function upsertCustomer(row: Record<string, unknown>) {
+    setCustomers((prev) => {
+      const idx = prev.findIndex((c) => String(c.id) === String(row.id));
+      if (idx >= 0) {
+        const next = [...prev];
+        next[idx] = { ...prev[idx], ...row };
+        return next;
+      }
+      return [row, ...prev];
+    });
+  }
+
+  function upsertProduct(row: Record<string, unknown>) {
+    setProducts((prev) => {
+      const idx = prev.findIndex((p) => String(p.id) === String(row.id));
+      if (idx >= 0) {
+        const next = [...prev];
+        next[idx] = { ...prev[idx], ...row };
+        return next;
+      }
+      return [row, ...prev];
+    });
+  }
+
+  function deleteCustomer(id: number | string) {
+    setCustomers((prev) => prev.filter((c) => String(c.id) !== String(id)));
+  }
+
+  function deleteProduct(id: number | string) {
+    setProducts((prev) => prev.filter((p) => String(p.id) !== String(id)));
   }
 
   return (
     <div className="crux-theme dash">
       <DashboardSidebar
         tab={tab}
-        setTab={(t) => {
-          setInvoiceScreen(null);
-          setTab(t);
-        }}
+        setTab={navigateToTab}
         user={user}
         onSignOut={onSignOut}
       />
@@ -220,7 +251,7 @@ export default function DashboardApp() {
                 reportKind={reportKind}
                 setReportKind={setReportKind}
                 reportExtra={reportExtra}
-                onNav={setTab}
+                onNav={navigateToTab}
                 onRefresh={onRefresh}
                 onCreateInvoice={openCreateInvoice}
                 refreshing={refreshing}
@@ -228,19 +259,19 @@ export default function DashboardApp() {
             )}
             {tab === 'customers' && (
               <div className="dash-home">
-                <PageHeader {...PAGE_COPY.customers} actions={headerActions} />
-                <CustomersPage rows={customers} />
+                <PageHeader {...PAGE_COPY.customers} actions={refreshOnlyActions} />
+                <CustomersPage rows={customers} onSave={upsertCustomer} onDelete={deleteCustomer} />
               </div>
             )}
             {tab === 'products' && (
               <div className="dash-home">
-                <PageHeader {...PAGE_COPY.products} actions={headerActions} />
-                <ProductsPage rows={products} />
+                <PageHeader {...PAGE_COPY.products} actions={refreshOnlyActions} />
+                <ProductsPage rows={products} onSave={upsertProduct} onDelete={deleteProduct} />
               </div>
             )}
             {tab === 'invoices' && (
               <div className="dash-home">
-                <PageHeader {...PAGE_COPY.invoices} actions={headerActions} />
+                <PageHeader {...PAGE_COPY.invoices} actions={invoicesHeaderActions} />
                 <InvoicesPage
                   rows={invoices}
                   onCreateInvoice={openCreateInvoice}
@@ -249,16 +280,15 @@ export default function DashboardApp() {
                 />
               </div>
             )}
-            {tab === 'profile' && (
-              <div className="dash-home">
-                <PageHeader {...PAGE_COPY.profile} actions={headerActions} />
-                <ProfilePage user={user} profile={profile} onSignOut={onSignOut} />
-              </div>
-            )}
             {tab === 'settings' && (
               <div className="dash-home dash-settings-shell">
                 <PageHeader {...PAGE_COPY.settings} actions={refreshBtn} />
-                <SettingsPage profile={profile} onSaveProfile={onSaveProfile} />
+                <SettingsPage
+                  user={user}
+                  profile={profile}
+                  onSaveProfile={onSaveProfile}
+                  onSignOut={onSignOut}
+                />
               </div>
             )}
           </>
@@ -266,13 +296,13 @@ export default function DashboardApp() {
         </div>
       </div>
 
-      <nav className="dash-mob-nav" aria-label="Main">
-        {DASH_NAV.map(({ id, label, icon: Icon }) => (
+      <nav className="dash-mob-nav tabs-5" aria-label="Main">
+        {MOB_NAV.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
             className={tab === id ? 'active' : ''}
-            onClick={() => setTab(id)}
+            onClick={() => navigateToTab(id)}
             aria-label={label}
             aria-current={tab === id ? 'page' : undefined}
           >

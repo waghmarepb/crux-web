@@ -17,13 +17,27 @@ export function CreateInvoiceBtn({
   compact?: boolean;
 }) {
   return (
+    <DashAddBtn label="Create invoice" onClick={onClick} compact={compact} />
+  );
+}
+
+export function DashAddBtn({
+  label,
+  onClick,
+  compact,
+}: {
+  label: string;
+  onClick: () => void;
+  compact?: boolean;
+}) {
+  return (
     <button
       type="button"
       className={compact ? 'dash-btn-primary compact' : 'dash-btn-primary'}
       onClick={onClick}
     >
       <FiPlus aria-hidden="true" />
-      Create invoice
+      {label}
     </button>
   );
 }
@@ -39,7 +53,7 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <section className="dash-welcome" aria-label={title}>
+    <section className="dash-welcome dash-page-header" aria-label={title}>
       <div>
         <h1 className="dash-welcome-title">{title}</h1>
         <p className="dash-welcome-sub">{description}</p>
@@ -104,7 +118,7 @@ export function InvoiceRows({
     return <p className="dash-empty">No invoices yet.</p>;
   }
   return (
-    <div className={`dash-table-wrap${compact ? ' compact' : ''}`}>
+    <div className={`dash-table-wrap${compact ? ' compact' : ' dash-table-responsive'}`}>
       <table className="dash-table">
         <thead>
           <tr>
@@ -119,17 +133,19 @@ export function InvoiceRows({
         <tbody>
           {rows.map((r, i) => (
             <tr key={String(r.id ?? i)}>
-              <td>{String(r.invoiceNumber ?? r.invoice_number ?? '—')}</td>
-              <td>{String(r.customerName ?? r.customer_name ?? '—')}</td>
-              <td>{String(r.invoiceDate ?? r.invoice_date ?? '').slice(0, 10)}</td>
-              <td>{inr(num(r.total))}</td>
-              <td>
+              <td className="dash-table-lead" data-label="Invoice">
+                <strong>{String(r.invoiceNumber ?? r.invoice_number ?? '—')}</strong>
+              </td>
+              <td data-label="Customer">{String(r.customerName ?? r.customer_name ?? '—')}</td>
+              <td data-label="Date">{String(r.invoiceDate ?? r.invoice_date ?? '').slice(0, 10)}</td>
+              <td data-label="Total">{inr(num(r.total))}</td>
+              <td data-label="Status">
                 <span className={`dash-status ${statusClass(String(r.status ?? 'pending'))}`}>
                   {String(r.status ?? 'pending')}
                 </span>
               </td>
               {showActions ? (
-                <td className="dash-table-actions">
+                <td className="dash-table-actions" data-label="Actions">
                   {onPreview ? (
                     <button type="button" className="dash-row-btn" onClick={() => onPreview(r)}>
                       <FiEye aria-hidden="true" />

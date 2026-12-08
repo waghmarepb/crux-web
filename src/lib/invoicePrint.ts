@@ -77,6 +77,12 @@ export function printInvoiceElement(
     win.print();
   };
 
+  const usesClassicBg = root.classList.contains('inv-doc-tpl-classic');
+  if (!usesClassicBg) {
+    window.setTimeout(runPrint, 80);
+    return;
+  }
+
   const fallback = window.setTimeout(runPrint, 2000);
   const bg = new Image();
   bg.onload = () => {
@@ -109,6 +115,28 @@ const INVOICE_PRINT_CSS = `
   background-position: center;
   background-repeat: no-repeat;
   background-size: 100% 100%;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.inv-doc-tpl-white .inv-doc-bg,
+.inv-doc-tpl-sky .inv-doc-bg,
+.inv-doc-tpl-mint .inv-doc-bg,
+.inv-doc-tpl-blush .inv-doc-bg {
+  display: none;
+}
+.inv-doc-tpl-white { background: #fff; box-shadow: none; }
+.inv-doc-tpl-sky {
+  background: linear-gradient(165deg, #e8f3ff 0%, #fff 48%);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.inv-doc-tpl-mint {
+  background: linear-gradient(165deg, #d1fae5 0%, #fff 48%);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+.inv-doc-tpl-blush {
+  background: linear-gradient(165deg, #ffe4e6 0%, #fff 48%);
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }

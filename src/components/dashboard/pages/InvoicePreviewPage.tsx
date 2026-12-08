@@ -5,6 +5,7 @@ import { printInvoiceElement } from '../../../lib/invoicePrint';
 import { FiArrowLeft, FiEdit2, FiPrinter, FiShare2 } from 'react-icons/fi';
 import { resolveInvoiceDetail } from '../../../lib/invoiceResolve';
 import { profileToInvoiceDoc } from '../../../lib/businessProfile';
+import { resolveInvoiceTemplate } from '../../../lib/invoiceTemplate';
 import { DEMO_DASHBOARD } from '../../../lib/cruxDemoData';
 import { InvoiceDocument } from '../InvoiceDocument';
 
@@ -21,6 +22,7 @@ export function InvoicePreviewPage({
 }) {
   const detail = useMemo(() => resolveInvoiceDetail(invoice), [invoice]);
   const profile = useMemo(() => profileToInvoiceDoc(businessProfile), [businessProfile]);
+  const invoiceTemplate = useMemo(() => resolveInvoiceTemplate(businessProfile), [businessProfile]);
   const customer = DEMO_DASHBOARD.customers.find((c) => String(c.id) === detail.customerId);
 
   const docCustomer = {
@@ -76,14 +78,14 @@ export function InvoicePreviewPage({
 
   return (
     <div className="dash-home dash-invoice-preview-page">
-      <section className="dash-welcome dash-create-top">
+      <section className="dash-welcome dash-create-top dash-subpage-header dash-invoice-preview-header">
         <div className="dash-create-head dash-invoice-preview-head">
           <button type="button" className="dash-back-btn" onClick={onBack} aria-label="Back to invoices">
             <FiArrowLeft aria-hidden="true" />
           </button>
           <div>
             <h1 className="dash-welcome-title">{detail.invoiceNumber}</h1>
-            <p className="dash-welcome-sub">Invoice preview — same layout as the mobile app.</p>
+            <p className="dash-welcome-sub">Preview, share, or print this bill.</p>
           </div>
           <div className="dash-invoice-preview-actions">
             {shareNote ? (
@@ -115,6 +117,7 @@ export function InvoicePreviewPage({
           items={detail.items}
           notes={detail.notes}
           profile={profile}
+          template={invoiceTemplate}
         />
       </div>
     </div>

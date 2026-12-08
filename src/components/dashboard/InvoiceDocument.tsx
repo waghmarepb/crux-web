@@ -2,6 +2,7 @@
 
 import type { DraftInvoiceItem } from '../../lib/invoiceMath';
 import { formatInvoiceDate, calcCgst, calcSgst, calcSubtotal, calcInvoiceTotal } from '../../lib/invoiceMath';
+import { type InvoiceTemplateId, invoiceTemplateClass } from '../../lib/invoiceTemplate';
 
 const inr2 = (n: number) =>
   new Intl.NumberFormat('en-IN', {
@@ -40,6 +41,7 @@ export function InvoiceDocument({
   notes,
   profile,
   compact,
+  template,
 }: {
   invoiceNumber: string;
   invoiceDate: Date;
@@ -48,14 +50,22 @@ export function InvoiceDocument({
   notes: string;
   profile: InvoiceDocProfile;
   compact?: boolean;
+  template?: InvoiceTemplateId;
 }) {
+  const tpl = template ?? 'classic';
   const subtotal = calcSubtotal(items);
   const cgst = calcCgst(items);
   const sgst = calcSgst(items);
   const total = calcInvoiceTotal(items);
 
   return (
-    <article className={compact ? 'inv-doc inv-doc-compact' : 'inv-doc'} aria-label="Invoice preview">
+    <article
+      className={[
+        compact ? 'inv-doc inv-doc-compact' : 'inv-doc',
+        invoiceTemplateClass(tpl),
+      ].join(' ')}
+      aria-label="Invoice preview"
+    >
       <div className="inv-doc-bg" aria-hidden="true" />
       <div className="inv-doc-inner">
         <div className="inv-doc-content">

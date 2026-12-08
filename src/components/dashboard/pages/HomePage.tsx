@@ -145,7 +145,7 @@ export function HomePage({
               View all
             </button>
           </div>
-          <InvoiceRows rows={invoices.slice(0, 6)} compact />
+          <InvoiceRows rows={invoices.slice(0, 6)} />
         </section>
 
         {topCustomers.length > 0 && (

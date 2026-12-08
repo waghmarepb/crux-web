@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { FiArrowLeft, FiPlus, FiSearch, FiTrash2, FiUser, FiX } from 'react-icons/fi';
 import { profileToInvoiceDoc } from '../../../lib/businessProfile';
+import { resolveInvoiceTemplate } from '../../../lib/invoiceTemplate';
 import { DEMO_DASHBOARD } from '../../../lib/cruxDemoData';
 import {
   type DraftInvoiceItem,
@@ -70,6 +71,7 @@ export function CreateInvoicePage({
   const [pickQty, setPickQty] = useState('1');
 
   const profile = useMemo(() => profileToInvoiceDoc(businessProfile), [businessProfile]);
+  const invoiceTemplate = useMemo(() => resolveInvoiceTemplate(businessProfile), [businessProfile]);
   const customer = customers.find((c) => String(c.id) === customerId);
 
   const docCustomer = {
@@ -171,7 +173,7 @@ export function CreateInvoicePage({
 
   return (
     <div className="dash-home dash-create">
-      <section className="dash-welcome dash-create-top">
+      <section className="dash-welcome dash-create-top dash-subpage-header">
         <div className="dash-create-head">
           <button type="button" className="dash-back-btn" onClick={onBack} aria-label="Back">
             <FiArrowLeft aria-hidden="true" />
@@ -301,6 +303,7 @@ export function CreateInvoicePage({
             items={items}
             notes={notes}
             profile={profile}
+            template={invoiceTemplate}
           />
         </aside>
       </div>
